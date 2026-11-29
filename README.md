@@ -1,6 +1,3 @@
-# Step 1
+# Aphasia Classifier
 
-Get stats on the dataset (pandas)
-
-Should have data in different folders based on its label
-e.g. data/aphasia and data/control
+Run ```uv sync``` to download all packages for this
