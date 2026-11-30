@@ -25,4 +25,4 @@ Run:
 ```uv run model.py```
 To train the model
 
-The training isn't currently connected to any dashboard like tensorboard
+If you want to run tensorboard do: ```uv run tensorboard --logdir=../../logs``` if you are running it from the same directory as model.py

@@ -10,3 +10,5 @@ wheels/
 .venv
 
 /Data/
+/logs/
+/runs/

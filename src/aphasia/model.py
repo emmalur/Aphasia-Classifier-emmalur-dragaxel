@@ -5,6 +5,8 @@ import evaluate
 import numpy as np
 import torch
 
+import os
+
 #### Load Dataset ####
 
 data = {
@@ -63,8 +65,10 @@ model = AutoModelForAudioClassification.from_pretrained(
 
 #### Training ####
 
+os.environ["TENSORBOARD_LOGGING_DIR"] = "../../logs"
+
 training_args = TrainingArguments(
-    output_dir="aphasia_classifier",
+    output_dir="../../runs",
     eval_strategy="epoch",
     save_strategy="epoch",
 
@@ -74,13 +78,15 @@ training_args = TrainingArguments(
     gradient_accumulation_steps=4,
     per_device_eval_batch_size=32,
 
+    # Logging and Tensorboard
+    logging_steps=10,
+    report_to="tensorboard",
+
     num_train_epochs=10,
     warmup_steps=0.1,
-    logging_steps=10,
     load_best_model_at_end=True,
     metric_for_best_model="accuracy",
     # push_to_hub=True,
-    # report_to="tensorboard",
 )
 
 trainer = Trainer(
