@@ -1,39 +1,49 @@
-from datasets import load_dataset, load_metric
-from transformers import AutoConfig, Wav2Vec2Processor
+from datasets import load_dataset, Audio
+from transformers import AutoFeatureExtractor, AutoModelForAudioClassification, TrainingArguments, Trainer
+import evaluate
+
+import numpy as np
 
 #### Load Dataset ####
 
 data = {
-    "train": "Data/training.csv",
-    "test": "Data/test.csv"
+    "train": "../../Data/train.csv",
+    "test": "../../Data/test.csv"
 }
 
-dataset = load_dataset("csv", data_files=data_files, delimiter="\t", )
-train_dataset = dataset["Train"]
-eval_dataset = dataset["Test"]
+dataset = load_dataset("csv", data_files=data, delimiter="\t")
 
-print(train_dataset)
-print(eval_dataset)
+print(dataset["train"][0])
+print(dataset["test"][0])
 
-# We need to specify the input and output column
-input_column = "path"
-output_column = "label"
+# Make it into a ClassLabel
+dataset = dataset.class_encode_column("label")
 
-label_list = train_dataset.unique(output_column)
-label_list.sort()
-num_labels = len(label_list)
+labels = dataset["train"].features["label"].names
+label2id, id2label = dict(), dict()
+for i, label in enumerate(labels):
+    label2id[label] = str(i)
+    id2label[str(i)] = label
+
+#### Extract Features ####
+
+def preprocess_function(examples):
+    audio_arrays = [x["array"] for x in examples["audio"]]
+    inputs = feature_extractor(
+        audio_arrays, sampling_rate=feature_extractor.sampling_rate, max_length=16000, truncation=True
+    )
+    return inputs
+
+encoded_ds = dataset.map(preprocess_function, remove_columns="audio", batched=True)
+
+#### Set up Evaluation Function ####
+
+accuracy = evaluate.load("accuracy")
+
+def compute_metrics(eval_pred):
+    predictions = np.argmax(eval_pred.predictions, axis=1)
+    return accuracy.compute(predictions=predictions, references=eval_pred.label_ids)
 
 #### Set up model ####
 
 model_name = "facebook/wav2vec2-large-960h-lv60-self"
-# Could maybe switch to sum
-pooling_mode = "mean"
-
-config = AutoConfig.from_pretrained(
-    model_name_or_path,
-    num_labels=num_labels,
-    label2id={label: i for i, label in enumerate(label_list)},
-    id2label={i: label for i, label in enumerate(label_list)},
-    finetuning_task="wav2vec2_clf",
-)
-setattr(config, 'pooling_mode', pooling_mode)

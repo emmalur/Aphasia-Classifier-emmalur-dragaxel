@@ -1,13 +1,15 @@
 [project]
-name = "Aphasia Classifier"
+name = "aphasia"
 version = "0.1.0"
 description = "Fine tuned Wav2Vec2 model using AphasiaBank data to classify if someone has aphasia"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
-
-[project.scripts]
-
-[build-system]
-requires = ["uv_build>=0.13.5,<0.14.0"]
-build-backend = "uv_build"
+dependencies = [
+    "datasets>=5.2.0",
+    "evaluate>=0.4.6",
+    "librosa>=1.0.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "torchcodec>=0.17.0",
+    "transformers>=5.24.1",
+]
