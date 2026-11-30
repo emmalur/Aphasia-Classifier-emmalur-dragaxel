@@ -1,7 +1,8 @@
 from pathlib import Path
 import subprocess
 
-directory = Path("../../Data/Fridriksson/PWA")
+# Point to directory containing wavs
+directory = Path("")
 
 for file_path in directory.glob("*.wav"):
     subprocess.run(["mkdir", str(directory) + "/" + file_path.stem])
