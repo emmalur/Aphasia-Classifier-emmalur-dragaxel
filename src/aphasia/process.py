@@ -12,43 +12,21 @@ for path in Path("../../Data/aphasia").glob("**/*.wav"):
     name = path.stem
     label = "aphasia"
 
-    try:
-        audio_array, sample_rate = librosa.load(path, sr=16000, mono=True)
-
-        data.append({
-            "name": name,
-            "audio": {
-                "array": audio_array,
-                "path": path,
-                "sampling_rate": sample_rate
-            },
-            "label": label
-        })
-
-    except Exception as e:
-        # Make sure we have no broken audio files
-        print(str(path), e)
+    data.append({
+        "name": name,
+        "audio": path,
+        "label": label
+    })
 
 for path in Path("../../Data/control").glob("**/*.wav"):
     name = path.stem
     label = "control"
 
-    try:
-        audio_array, sample_rate = librosa.load(path, sr=16000, mono=True)
-
-        data.append({
-            "name": name,
-            "audio": {
-                "array": audio_array,
-                "path": path,
-                "sampling_rate": sample_rate
-            },
-            "label": label
-        })
-
-    except Exception as e:
-        # Make sure we have no broken audio files
-        print(str(path), e)
+    data.append({
+        "name": name,
+        "audio": path,
+        "label": label
+    })
 
 df = pd.DataFrame(data)
 # Show first 5 columns

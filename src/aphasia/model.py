@@ -1,8 +1,9 @@
-from datasets import load_dataset, Audio
+from datasets import load_dataset, Audio, Value
 from transformers import AutoFeatureExtractor, AutoModelForAudioClassification, TrainingArguments, Trainer
 import evaluate
 
 import numpy as np
+import torch
 
 #### Load Dataset ####
 
@@ -13,8 +14,12 @@ data = {
 
 dataset = load_dataset("csv", data_files=data, delimiter="\t")
 
-print(dataset["train"][0])
-print(dataset["test"][0])
+# Instead of storing the nparray in the tsv make it here
+dataset = dataset.cast_column("audio", Value("string"))
+dataset = dataset.cast_column("audio", Audio(sampling_rate=16000))
+
+dataset["train"][0]
+dataset["test"][0]
 
 # Make it into a ClassLabel
 dataset = dataset.class_encode_column("label")
@@ -26,6 +31,8 @@ for i, label in enumerate(labels):
     id2label[str(i)] = label
 
 #### Extract Features ####
+
+feature_extractor = AutoFeatureExtractor.from_pretrained("facebook/wav2vec2-base")
 
 def preprocess_function(examples):
     audio_arrays = [x["array"] for x in examples["audio"]]
@@ -46,4 +53,43 @@ def compute_metrics(eval_pred):
 
 #### Set up model ####
 
-model_name = "facebook/wav2vec2-large-960h-lv60-self"
+# # Could maybe use later
+# model_name = "facebook/wav2vec2-large-960h-lv60-self"
+
+num_labels = len(id2label)
+model = AutoModelForAudioClassification.from_pretrained(
+    "facebook/wav2vec2-base", num_labels=num_labels, label2id=label2id, id2label=id2label
+)
+
+#### Training ####
+
+training_args = TrainingArguments(
+    output_dir="aphasia_classifier",
+    eval_strategy="epoch",
+    save_strategy="epoch",
+
+    # Should figure out and change these values
+    learning_rate=3e-5,
+    per_device_train_batch_size=32,
+    gradient_accumulation_steps=4,
+    per_device_eval_batch_size=32,
+
+    num_train_epochs=10,
+    warmup_steps=0.1,
+    logging_steps=10,
+    load_best_model_at_end=True,
+    metric_for_best_model="accuracy",
+    # push_to_hub=True,
+    # report_to="tensorboard",
+)
+
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=encoded_ds["train"],
+    eval_dataset=encoded_ds["test"],
+    processing_class=feature_extractor,
+    compute_metrics=compute_metrics,
+)
+
+trainer.train()
