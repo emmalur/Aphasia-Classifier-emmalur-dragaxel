@@ -47,11 +47,12 @@ encoded_ds = dataset.map(preprocess_function, remove_columns="audio", batched=Tr
 
 #### Set up Evaluation Function ####
 
-accuracy = evaluate.load("accuracy")
+#accuracy = evaluate.load("accuracy")
+f1_metric = evaluate.load("f1")
 
 def compute_metrics(eval_pred):
     predictions = np.argmax(eval_pred.predictions, axis=1)
-    return accuracy.compute(predictions=predictions, references=eval_pred.label_ids)
+    return f1_metric.compute(predictions=predictions, references=eval_pred.label_ids)
 
 #### Set up model ####
 
@@ -85,7 +86,7 @@ training_args = TrainingArguments(
     num_train_epochs=10,
     warmup_steps=0.1,
     load_best_model_at_end=True,
-    metric_for_best_model="accuracy",
+    metric_for_best_model="f1",
     # push_to_hub=True,
 )
 
