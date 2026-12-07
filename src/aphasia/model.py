@@ -20,11 +20,15 @@ dataset = load_dataset("csv", data_files=data, delimiter="\t")
 dataset = dataset.cast_column("audio", Value("string"))
 dataset = dataset.cast_column("audio", Audio(sampling_rate=16000))
 
+# Show first entry in both
 dataset["train"][0]
 dataset["test"][0]
 
 # Make it into a ClassLabel
 dataset = dataset.class_encode_column("label")
+
+# Don't need speaker_id for rest
+dataset.remove_columns(["speaker"])
 
 labels = dataset["train"].features["label"].names
 label2id, id2label = dict(), dict()
