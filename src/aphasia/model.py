@@ -60,9 +60,6 @@ def compute_metrics(eval_pred):
 
 #### Set up model ####
 
-# # Could maybe use later
-# model_name = "facebook/wav2vec2-large-960h-lv60-self"
-
 num_labels = len(id2label)
 model = AutoModelForAudioClassification.from_pretrained(
     "facebook/wav2vec2-base", num_labels=num_labels, label2id=label2id, id2label=id2label
@@ -72,6 +69,7 @@ model = AutoModelForAudioClassification.from_pretrained(
 
 os.environ["TENSORBOARD_LOGGING_DIR"] = "../../logs"
 
+# By default uses AdamW pytorch implementation
 training_args = TrainingArguments(
     output_dir="../../runs",
     eval_strategy="epoch",
@@ -82,6 +80,7 @@ training_args = TrainingArguments(
     per_device_train_batch_size=32,
     gradient_accumulation_steps=4,
     per_device_eval_batch_size=32,
+    bf16=True,
 
     # Logging and Tensorboard
     logging_steps=10,
