@@ -7,39 +7,44 @@ import librosa
 from sklearn.model_selection import StratifiedGroupKFold
 
 data = []
-speakers = set()
+speakers_aphasia = set()
 ## Add all data of PWA ##
 for path in Path("../../Data/aphasia").glob("**/*.wav"):
     name = path.stem
     label = "aphasia"
     # Speaker should be folder name
     speaker = str(path).split("/")[-2]
+    corpus = str(path).split("/")[-4]
 
     # Need to get rid of duplicate speaker folders for id (i.e. 1003-1, 1003-2, etc. should be all 1003)
     speaker_id = speaker.split("-")[0]
-    speakers.add(speaker_id)
+    speakers_aphasia.add(speaker_id)
 
     data.append({
         "name": name,
         "audio": path,
         "label": label,
-        "speaker": speaker_id
+        "speaker": f"{corpus}+{speaker_id}",
+        "corpus": corpus,
     })
 
+speakers_control = set()
 for path in Path("../../Data/control").glob("**/*.wav"):
     name = path.stem
     label = "control"
     speaker = str(path).split("/")[-2]
+    corpus = str(path).split("/")[-4]
 
     # Need to get rid of duplicate speaker folders for id (i.e. 1003-1, 1003-2, etc. should be all 1003)
     speaker_id = speaker.split("-")[0]
-    speakers.add(speaker_id)
+    speakers_control.add(speaker_id)
 
     data.append({
         "name": name,
         "audio": path,
         "label": label,
-        "speaker": speaker_id
+        "speaker": f"{corpus}+{speaker_id}",
+        "corpus": corpus
     })
 
 df = pd.DataFrame(data)
@@ -47,7 +52,9 @@ df = pd.DataFrame(data)
 print("First 5 columns:")
 print(df.head())
 
-print(f"Number of speakers: {len(speakers)}")
+print(f"Number of PWA: {len(speakers_aphasia)}")
+print(f"Number of control: {len(speakers_control)}")
+print(f"Total: {len(speakers_aphasia) + len(speakers_control)}")
 
 # Need to use so that speakers aren't split across training and test datasets
 # 5 splits makes it easy to get 80% training and 20% test
