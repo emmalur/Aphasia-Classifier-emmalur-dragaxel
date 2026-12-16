@@ -10,5 +10,8 @@ wheels/
 .venv
 
 /Data/
+/Test\ Data/
 /logs/
 /runs/
+/ffmpeg-shared/
+/Models/
