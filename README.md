@@ -34,5 +34,7 @@ Make sure to change the data it tests on to the Test Data directory when you wan
 
 ## Testing
 
+Put all of your test data into the Test Data directory and run the same pipeline on that data as described in the Setup section for training data.
+
 Move the checkpoint that you want to test from the runs directory to the Models directory, then change the MODEL variable to the name of the directory you made in Models. Run:
 ```uv run run_model.py```
